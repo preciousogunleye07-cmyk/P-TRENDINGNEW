@@ -1,0 +1,110 @@
+{
+  "entities": {
+    "inquiry": {
+      "title": "Inquiry",
+      "description": "A contact submission containing details of a prospective client and project.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Visitor name",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Visitor email coordinate"
+        },
+        "message": {
+          "type": "string",
+          "description": "Message description of the project",
+          "maxLength": 3000
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO timestamp or formatted date string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Reviewed", "Archived"],
+          "description": "Status of the inquiry"
+        }
+      },
+      "required": ["name", "email", "message", "timestamp", "status"]
+    },
+    "booking": {
+      "title": "Booking",
+      "description": "A scheduled consultation booking synced with Google Calendar.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Client name",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Client email coordinate"
+        },
+        "dateTime": {
+          "type": "string",
+          "description": "ISO date-time of the booked slot"
+        },
+        "message": {
+          "type": "string",
+          "description": "Optional notes or message from the client",
+          "maxLength": 1000
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO timestamp when the booking was made"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Booked", "Cancelled"],
+          "description": "Status of the booking"
+        },
+        "googleEventId": {
+          "type": "string",
+          "description": "Google Calendar event ID for syncing"
+        }
+      },
+      "required": ["name", "email", "dateTime", "timestamp", "status"]
+    },
+    "availability": {
+      "title": "Availability",
+      "description": "Synced busy intervals of the portfolio owner from Google Calendar.",
+      "type": "object",
+      "properties": {
+        "ownerEmail": {
+          "type": "string",
+          "description": "Email of the portfolio owner"
+        },
+        "syncedAt": {
+          "type": "string",
+          "description": "ISO timestamp when availability was last synced"
+        },
+        "busyIntervals": {
+          "type": "string",
+          "description": "JSON string representing array of busy interval objects {start, end}"
+        }
+      },
+      "required": ["ownerEmail", "syncedAt", "busyIntervals"]
+    }
+  },
+  "firestore": {
+    "/inquiries/{inquiryId}": {
+      "schema": "inquiry",
+      "description": "Inbound client inquiry submissions"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "booking",
+      "description": "Client booked consultation sessions"
+    },
+    "/availability/{docId}": {
+      "schema": "availability",
+      "description": "Synced availability windows"
+    }
+  }
+}
