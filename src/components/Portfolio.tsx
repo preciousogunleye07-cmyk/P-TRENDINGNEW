@@ -1,65 +1,98 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { portfolioProjects } from '../data';
-import CaseStudyModal from './CaseStudyModal';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { Project } from '../types';
+import { PORTFOLIO_CATEGORIES } from '../data';
+import { getStoredProjects, subscribeToProjectUpdates } from '../lib/projectStorage';
+import { getGallerySrc } from '../lib/galleryUtils';
+import BlogCaseStudy from './BlogCaseStudy';
+import { ArrowRight } from 'lucide-react';
 
-export default function Portfolio() {
+interface PortfolioProps {
+  onOpenToast?: (text: string, type: 'success' | 'info') => void;
+  onScrollToElement?: (id: string) => void;
+}
+
+export default function Portfolio({ onOpenToast, onScrollToElement }: PortfolioProps) {
+  const [projects, setProjects] = useState<Project[]>(getStoredProjects());
+  const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  useEffect(() => {
+    setProjects(getStoredProjects());
+    const unsubscribe = subscribeToProjectUpdates((updated) => {
+      setProjects(updated);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const filteredProjects = projects.filter((p) => {
+    if (activeCategory === 'all') return true;
+    return p.category === activeCategory;
+  });
 
   return (
     <section id="work" className="py-24 md:py-32 bg-[#0C0C0C] border-b border-white/5 text-[#FAF6F0] relative overflow-hidden">
-      {/* Decorative background light */}
-      <div className="absolute bottom-1/3 right-1/4 w-[450px] h-[450px] rounded-full bg-white/2 blur-[130px] pointer-events-none" />
-
-      <div className="max-w-5xl mx-auto px-6 md:px-12 relative z-10 pt-12">
+      <div className="max-w-6xl mx-auto px-6 md:px-12 relative z-10 pt-12">
         {/* Section Header */}
-        <div className="text-center mb-16 md:mb-24">
-          <motion.span 
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-[10px] uppercase tracking-[0.3em] font-bold text-stone-400 block mb-3"
-          >
-            Curated Projects
-          </motion.span>
-          <motion.h2 
+        <div className="text-center mb-12 md:mb-14">
+          <motion.h2
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="text-3xl md:text-5xl font-sans font-black tracking-tight text-white"
+            transition={{ duration: 0.6 }}
+            className="text-3xl md:text-5xl font-sans font-black tracking-tight text-white mb-4"
           >
             PORTFOLIO.
           </motion.h2>
+          <p className="text-xs sm:text-sm text-stone-400 max-w-xl mx-auto font-light leading-relaxed">
+            Click any showcase below to read the full case study breakdown.
+          </p>
+        </div>
+
+        {/* Plain Text Filter Tabs (active underlined, zero pills, zero count bubbles) */}
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-b border-white/10 pb-3 mb-14">
+          {PORTFOLIO_CATEGORIES.map((cat) => {
+            const isActive = activeCategory === cat.id;
+
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`text-xs sm:text-sm pb-2 -mb-[13px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'text-white font-semibold border-white'
+                    : 'text-stone-400 hover:text-white border-transparent'
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Dynamic Project Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-12 items-start">
-          {portfolioProjects.map((project, idx) => {
-            return (
-              <motion.div
-                key={project.id}
-                initial={{ filter: 'blur(10px)', opacity: 0, y: 30 }}
-                whileInView={{ filter: 'blur(0px)', opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.8, ease: "easeOut", delay: idx * 0.15 }}
-                onClick={() => setSelectedProject(project)}
-                className={`portfolio-item group flex flex-col p-5 rounded-3xl border border-white/5 bg-white/2 hover:bg-white/5 hover:border-white/15 transition-all duration-300 cursor-pointer ${
-                  project.id === 'great-man-artist' || project.id === 'black-rising'
-                    ? 'hover:shadow-[0_0_30px_rgba(249,115,22,0.06)]'
-                    : project.id === 'wood-ecommerce'
-                    ? 'hover:shadow-[0_0_30px_rgba(16,185,129,0.06)]'
-                    : project.id === 'bark-ecommerce'
-                    ? 'hover:shadow-[0_0_30px_rgba(245,158,11,0.06)]'
-                    : 'hover:shadow-[0_0_30px_rgba(236,72,153,0.05)]'
-                }`}
-                id={`portfolio-project-${project.id}`}
-              >
-                {/* Real high-quality media preview */}
-                <div className="relative overflow-hidden aspect-[4/3] mb-6 border border-white/10 rounded-2xl flex-shrink-0 bg-[#121212]">
-                  <div className="w-full h-full relative group/video">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-10 items-stretch">
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project, idx) => {
+              const firstGallerySrc = project.gallery?.[0]
+                ? getGallerySrc(project.gallery[0])
+                : undefined;
+              const coverImage = project.imageUrl || firstGallerySrc;
+
+              return (
+                <motion.article
+                  key={project.id}
+                  layout
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.4, delay: idx * 0.04 }}
+                  onClick={() => setSelectedProject(project)}
+                  className="group flex flex-col p-5 sm:p-6 rounded-2xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/20 transition-all duration-300 cursor-pointer"
+                  id={`portfolio-project-${project.id}`}
+                >
+                  {/* Media Preview Card (natural 16:10, object-cover, zero overlays/badges) */}
+                  <div className="relative overflow-hidden aspect-[16/10] mb-5 border border-white/10 rounded-xl flex-shrink-0 bg-[#121212]">
                     {project.videoUrl ? (
                       <video
                         src={project.videoUrl}
@@ -67,86 +100,65 @@ export default function Portfolio() {
                         loop
                         muted
                         playsInline
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover/video:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
                       />
-                    ) : (
+                    ) : coverImage ? (
                       <img
-                        src={project.imageUrl}
+                        src={coverImage}
                         alt={project.title}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover/video:scale-105"
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
                       />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center p-6 text-center bg-white/[0.03]">
+                        <span className="text-2xl font-black tracking-tight text-white/90">
+                          {project.title}
+                        </span>
+                      </div>
                     )}
-                    <div className="absolute inset-0 bg-black/10 group-hover/video:bg-black/0 transition-colors duration-300 pointer-events-none" />
                   </div>
-                </div>
 
-                {/* Descriptions block */}
-                <div className="flex flex-col flex-grow px-1 text-left">
-                  <span className="text-[9px] uppercase tracking-[0.2em] font-bold text-stone-500 mb-2">
-                    {project.category.replace('-', ' ')}
-                  </span>
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <h3 className={`text-lg font-sans font-semibold text-white transition-colors duration-300 ${
-                      project.id === 'great-man-artist' || project.id === 'black-rising'
-                        ? 'group-hover:text-orange-500'
-                        : project.id === 'wood-ecommerce'
-                        ? 'group-hover:text-emerald-500'
-                        : project.id === 'bark-ecommerce'
-                        ? 'group-hover:text-amber-500'
-                        : 'group-hover:text-pink-500'
-                    }`}>
+                  {/* Text descriptions */}
+                  <div className="flex flex-col flex-grow text-left">
+                    <h3 className="text-xl font-sans font-bold text-white transition-colors duration-300 mb-2 group-hover:text-stone-100">
                       {project.title}
                     </h3>
-                    <div className={`text-[9px] uppercase tracking-wider bg-white/5 px-2.5 py-1 rounded-full text-stone-400 border border-transparent transition-all duration-300 ${
-                      project.id === 'great-man-artist' || project.id === 'black-rising'
-                        ? 'group-hover:bg-orange-500/10 group-hover:text-orange-500 group-hover:border-orange-500/10'
-                        : project.id === 'wood-ecommerce'
-                        ? 'group-hover:bg-emerald-500/10 group-hover:text-emerald-500 group-hover:border-emerald-500/10'
-                        : project.id === 'bark-ecommerce'
-                        ? 'group-hover:bg-amber-500/10 group-hover:text-amber-500 group-hover:border-amber-500/10'
-                        : 'group-hover:bg-pink-500/10 group-hover:text-pink-500 group-hover:border-pink-500/10'
-                    }`}>
-                      Case Study
+
+                    <p className="text-xs sm:text-sm text-stone-400 font-light leading-relaxed mb-5 line-clamp-2">
+                      {project.tagline}
+                    </p>
+
+                    <div className="mt-auto pt-4 border-t border-white/10 flex items-center justify-between text-xs text-stone-400">
+                      <span>
+                        {project.client} · {project.year}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-stone-300 group-hover:text-white transition-colors">
+                        <span>Read Case Study</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                      </span>
                     </div>
                   </div>
-                  <p className="text-xs text-white/70 font-sans font-light leading-relaxed mb-4">
-                    {project.tagline}
-                  </p>
- 
-                  <div className={`mb-5 flex items-center gap-1.5 text-[10px] font-bold transition-colors uppercase tracking-widest font-sans ${
-                    project.id === 'great-man-artist' || project.id === 'black-rising'
-                      ? 'text-orange-500/80 group-hover:text-orange-500'
-                      : project.id === 'wood-ecommerce'
-                      ? 'text-emerald-500/80 group-hover:text-emerald-500'
-                      : project.id === 'bark-ecommerce'
-                      ? 'text-amber-500/80 group-hover:text-amber-500'
-                      : 'text-pink-500/80 group-hover:text-pink-500'
-                  }`}>
-                    <span>Review Case Study</span>
-                    <span className="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
-                  </div>
-                  
-                  {/* Small info labels */}
-                  <div className="mt-auto pt-4 border-t border-white/5 flex items-center justify-between text-[10px] uppercase tracking-wider text-stone-400">
-                    <div>
-                      <span className="text-stone-600 mr-1.5">Client:</span>
-                      <span className="text-white font-medium">{project.client}</span>
-                    </div>
-                    <div>
-                      <span className="text-stone-600 mr-1.5">Year:</span>
-                      <span className="text-white font-medium">{project.year}</span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
         </div>
       </div>
 
-      {/* Case Study Detailed Modal Overlay */}
-      <CaseStudyModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+      {/* Case Study Reader Overlay */}
+      <BlogCaseStudy
+        project={selectedProject}
+        allProjects={projects}
+        onClose={() => setSelectedProject(null)}
+        onSelectProject={(p) => setSelectedProject(p)}
+        onOpenToast={onOpenToast}
+        onOpenConsultation={() => {
+          setSelectedProject(null);
+          if (onScrollToElement) {
+            onScrollToElement('contact');
+          }
+        }}
+      />
     </section>
   );
 }

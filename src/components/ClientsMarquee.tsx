@@ -22,8 +22,7 @@ export default function ClientsMarquee() {
         
         {/* Section label and summary */}
         <div className="max-w-7xl mx-auto px-6 md:px-12 text-center space-y-4">
-          <span className="text-[10px] uppercase tracking-[0.25em] font-bold text-[#7C522C] inline-flex items-center gap-2">
-            <span className="w-1.5 h-1.5 bg-[#7C522C]" />
+          <span className="text-xs uppercase tracking-[0.25em] font-bold text-[#7C522C] block">
             Prestigious Collaborations
           </span>
           <h2 className="text-3xl md:text-4xl font-serif font-light text-[#2B1E17]">

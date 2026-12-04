@@ -34,8 +34,8 @@ export default function CursorFollower() {
     };
 
     const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target) {
+      const target = e.target as Element | null;
+      if (target && typeof target.closest === 'function') {
         const isInteractive = target.closest('a, button, [role="button"], input, textarea, select, [onClick]');
         setIsHovered(!!isInteractive);
       }

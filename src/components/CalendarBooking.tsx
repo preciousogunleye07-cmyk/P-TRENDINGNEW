@@ -424,7 +424,7 @@ export default function CalendarBooking({ onOpenToast, ownerEmail }: CalendarBoo
                   animate={{ opacity: 1, scale: 1 }}
                   type="button"
                   onClick={() => setBookingStep('details')}
-                  className="w-full bg-white text-stone-950 hover:bg-white/90 font-bold tracking-[0.2em] text-[10px] uppercase py-3.5 rounded-full transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer mt-4"
+                  className="w-full bg-white text-stone-950 hover:bg-white/90 font-bold tracking-[0.15em] text-xs uppercase py-3.5 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer mt-4"
                 >
                   Continue booking window
                   <ChevronRight className="w-4 h-4" />
@@ -520,7 +520,7 @@ export default function CalendarBooking({ onOpenToast, ownerEmail }: CalendarBoo
                   </span>
                   
                   {visitorToken ? (
-                    <span className="text-[9px] uppercase tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-md font-bold">
+                    <span className="text-xs text-emerald-400 font-semibold">
                       Linked
                     </span>
                   ) : (
@@ -546,14 +546,14 @@ export default function CalendarBooking({ onOpenToast, ownerEmail }: CalendarBoo
                 <button
                   type="button"
                   onClick={() => setBookingStep('date')}
-                  className="w-1/3 border border-white/10 hover:border-white/25 text-white font-bold tracking-[0.2em] text-[10px] uppercase py-3.5 rounded-full transition-all duration-300 cursor-pointer text-center"
+                  className="w-1/3 border border-white/10 hover:border-white/25 text-white font-bold tracking-[0.15em] text-xs uppercase py-3.5 rounded-lg transition-all duration-300 cursor-pointer text-center"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-2/3 bg-white text-stone-950 hover:bg-white/90 font-bold tracking-[0.2em] text-[10px] uppercase py-3.5 rounded-full transition-all duration-300 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-2/3 bg-white text-stone-950 hover:bg-white/90 font-bold tracking-[0.15em] text-xs uppercase py-3.5 rounded-lg transition-all duration-300 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? 'Securing Booking...' : 'Secure Booking Window'}
                 </button>
@@ -609,7 +609,7 @@ export default function CalendarBooking({ onOpenToast, ownerEmail }: CalendarBoo
                 setSelectedTime(null);
                 setBookingStep('date');
               }}
-              className="w-full border border-white/10 hover:border-white/20 text-white font-bold tracking-[0.2em] text-[10px] uppercase py-3.5 rounded-full transition-all duration-300 cursor-pointer"
+              className="w-full border border-white/10 hover:border-white/20 text-white font-bold tracking-[0.15em] text-xs uppercase py-3.5 rounded-lg transition-all duration-300 cursor-pointer"
             >
               Book another consultation
             </button>

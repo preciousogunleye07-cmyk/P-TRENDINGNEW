@@ -84,15 +84,19 @@ export default function TextType({
   }, [startOnVisible]);
 
   useEffect(() => {
-    if (showCursor && cursorRef.current) {
-      gsap.set(cursorRef.current, { opacity: 1 });
-      gsap.to(cursorRef.current, {
+    const cursorEl = cursorRef.current;
+    if (showCursor && cursorEl) {
+      gsap.set(cursorEl, { opacity: 1 });
+      const tween = gsap.to(cursorEl, {
         opacity: 0,
         duration: cursorBlinkDuration,
         repeat: -1,
         yoyo: true,
         ease: 'power2.inOut'
       });
+      return () => {
+        tween.kill();
+      };
     }
   }, [showCursor, cursorBlinkDuration]);
 

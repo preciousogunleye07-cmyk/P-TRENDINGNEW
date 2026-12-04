@@ -429,9 +429,8 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
               whileInView={{ filter: 'blur(0px)', opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, ease: "easeOut" }}
-              className="text-[10px] uppercase tracking-[0.25em] font-bold text-white/50 flex items-center justify-center gap-2"
+              className="text-xs uppercase tracking-[0.25em] font-bold text-white/50 block text-center"
             >
-              <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
               Direct Bookings & Consultation
             </motion.span>
             
@@ -473,14 +472,14 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
             </motion.p>
 
             {/* Tab Switcher */}
-            <div className="flex items-center gap-1.5 p-1 bg-white/5 border border-white/10 rounded-full">
+            <div className="flex items-center gap-8 border-b border-white/10 pb-3">
               <button
                 type="button"
                 onClick={() => setActiveTab('schedule')}
-                className={`text-[9px] uppercase tracking-[0.2em] px-5 py-2.5 rounded-full font-bold transition-all cursor-pointer ${
+                className={`text-xs sm:text-sm pb-2 -mb-[13px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'schedule'
-                    ? 'bg-white text-stone-950 shadow-sm font-black'
-                    : 'text-stone-400 hover:text-white'
+                    ? 'text-white font-semibold border-white'
+                    : 'text-stone-400 hover:text-white border-transparent'
                 }`}
               >
                 Schedule Consultation
@@ -488,10 +487,10 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
               <button
                 type="button"
                 onClick={() => setActiveTab('message')}
-                className={`text-[9px] uppercase tracking-[0.2em] px-5 py-2.5 rounded-full font-bold transition-all cursor-pointer ${
+                className={`text-xs sm:text-sm pb-2 -mb-[13px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'message'
-                    ? 'bg-white text-stone-950 shadow-sm font-black'
-                    : 'text-stone-400 hover:text-white'
+                    ? 'text-white font-semibold border-white'
+                    : 'text-stone-400 hover:text-white border-transparent'
                 }`}
               >
                 Direct Message
@@ -607,7 +606,7 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full group flex items-center justify-center gap-3 bg-white text-stone-950 hover:bg-white/90 font-bold tracking-[0.2em] text-[10px] uppercase py-4 rounded-full transition-all duration-300 disabled:opacity-50 cursor-pointer"
+              className="w-full group flex items-center justify-center gap-3 bg-white text-stone-950 hover:bg-white/90 font-bold tracking-[0.15em] text-xs uppercase py-4 rounded-lg transition-all duration-300 disabled:opacity-50 cursor-pointer"
             >
               {submitting ? 'Transmitting Inquiries...' : 'Send Consultation Request'}
               <Send className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -638,15 +637,15 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                 className="w-full mt-12 pt-12 border-t border-white/10 space-y-6"
               >
                 {/* Admin Mode Sub-tab switcher */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/5 pb-4">
-                  <div className="flex items-center gap-2 p-1 bg-white/5 border border-white/10 rounded-full">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-3">
+                  <div className="flex flex-wrap items-center gap-6">
                     <button
                       type="button"
                       onClick={() => setAdminView('inquiries')}
-                      className={`text-[9px] uppercase tracking-wider px-4 py-2 rounded-full font-bold transition-all cursor-pointer ${
+                      className={`text-xs pb-2 -mb-[13px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                         adminView === 'inquiries'
-                          ? 'bg-white text-stone-950 shadow-sm'
-                          : 'text-stone-400 hover:text-white'
+                          ? 'text-white font-semibold border-white'
+                          : 'text-stone-400 hover:text-white border-transparent'
                       }`}
                     >
                       Inbound Inquiries ({inquiries.length})
@@ -654,10 +653,10 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                     <button
                       type="button"
                       onClick={() => setAdminView('bookings')}
-                      className={`text-[9px] uppercase tracking-wider px-4 py-2 rounded-full font-bold transition-all cursor-pointer ${
+                      className={`text-xs pb-2 -mb-[13px] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                         adminView === 'bookings'
-                          ? 'bg-white text-stone-950 shadow-sm'
-                          : 'text-stone-400 hover:text-white'
+                          ? 'text-white font-semibold border-white'
+                          : 'text-stone-400 hover:text-white border-transparent'
                       }`}
                     >
                       Consultation Bookings ({bookings.length})
@@ -665,13 +664,13 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                     <button
                       type="button"
                       onClick={() => setAdminView('availability')}
-                      className={`text-[9px] uppercase tracking-wider px-4 py-2 rounded-full font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`text-xs pb-2 -mb-[13px] border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
                         adminView === 'availability'
-                          ? 'bg-white text-stone-950 shadow-sm'
-                          : 'text-stone-400 hover:text-white'
+                          ? 'text-white font-semibold border-white'
+                          : 'text-stone-400 hover:text-white border-transparent'
                       }`}
                     >
-                      <Clock3 className="w-3 h-3" />
+                      <Clock3 className="w-3.5 h-3.5" />
                       Availability Settings
                     </button>
                   </div>
@@ -682,9 +681,9 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                       type="button"
                       disabled={isSyncingCalendar}
                       onClick={handleSyncCalendar}
-                      className="text-[9px] uppercase tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full font-bold hover:bg-emerald-500/20 transition-all cursor-pointer flex items-center gap-1.5"
+                      className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      <RefreshCw className={`w-3 h-3 ${isSyncingCalendar ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 ${isSyncingCalendar ? 'animate-spin' : ''}`} />
                       Sync Calendar Slots
                     </button>
                   )}
@@ -704,16 +703,16 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                       </div>
 
                       {/* Filter Toolbar */}
-                      <div className="flex items-center gap-1.5 bg-white/5 border border-white/5 p-1 rounded-full">
+                      <div className="flex items-center gap-5 border-b border-white/10 pb-2">
                         {(['All', 'Pending', 'Reviewed', 'Archived'] as const).map((filter) => (
                           <button
                             key={filter}
                             type="button"
                             onClick={() => setStatusFilter(filter)}
-                            className={`text-[9px] uppercase tracking-wider px-3 py-1.5 rounded-full font-bold transition-all ${
+                            className={`text-xs pb-1.5 -mb-[9px] border-b-2 transition-colors cursor-pointer ${
                               statusFilter === filter
-                                ? 'bg-white text-stone-950 shadow-sm'
-                                : 'text-stone-400 hover:text-white'
+                                ? 'text-white font-semibold border-white'
+                                : 'text-stone-400 hover:text-white border-transparent'
                             }`}
                           >
                             {filter}
@@ -753,13 +752,12 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                                   </a>
                                 </div>
 
-                                {/* Status Pill */}
-                                <span className={`text-[8px] uppercase tracking-widest px-2.5 py-1 rounded-full border font-bold ${
+                                <span className={`text-xs font-medium ${
                                   inquiry.status === 'Pending'
-                                    ? 'bg-orange-500/10 text-orange-500 border-orange-500/20'
+                                    ? 'text-orange-400'
                                     : inquiry.status === 'Reviewed'
-                                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                                    : 'bg-stone-500/10 text-stone-400 border-white/10'
+                                    ? 'text-emerald-400'
+                                    : 'text-stone-400'
                                 }`}>
                                   {inquiry.status}
                                 </span>
@@ -831,16 +829,16 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                       </div>
 
                       {/* Filter Toolbar for bookings */}
-                      <div className="flex items-center gap-1.5 bg-white/5 border border-white/5 p-1 rounded-full">
+                      <div className="flex items-center gap-5 border-b border-white/10 pb-2">
                         {(['All', 'Booked', 'Cancelled'] as const).map((filter) => (
                           <button
                             key={filter}
                             type="button"
                             onClick={() => setAdminBookingFilter(filter)}
-                            className={`text-[9px] uppercase tracking-wider px-3 py-1.5 rounded-full font-bold transition-all ${
+                            className={`text-xs pb-1.5 -mb-[9px] border-b-2 transition-colors cursor-pointer ${
                               adminBookingFilter === filter
-                                ? 'bg-white text-stone-950 shadow-sm'
-                                : 'text-stone-400 hover:text-white'
+                                ? 'text-white font-semibold border-white'
+                                : 'text-stone-400 hover:text-white border-transparent'
                             }`}
                           >
                             {filter}
@@ -879,10 +877,10 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                                   </a>
                                 </div>
 
-                                <span className={`text-[8px] uppercase tracking-widest px-2.5 py-1 rounded-full border font-bold ${
+                                <span className={`text-xs font-medium ${
                                   booking.status === 'Booked'
-                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 animate-pulse'
-                                    : 'bg-stone-500/10 text-stone-400 border-white/10'
+                                    ? 'text-emerald-400'
+                                    : 'text-stone-400'
                                 }`}>
                                   {booking.status}
                                 </span>
@@ -961,7 +959,7 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                         type="button"
                         disabled={isSavingAvail}
                         onClick={handleSaveAvailability}
-                        className="text-xs font-bold uppercase tracking-wider bg-white text-stone-950 hover:bg-stone-200 px-5 py-2.5 rounded-full transition-all cursor-pointer flex items-center gap-2 shadow-sm"
+                        className="text-xs font-bold uppercase tracking-wider bg-white text-stone-950 hover:bg-stone-200 px-5 py-2.5 rounded-lg transition-all cursor-pointer flex items-center gap-2 shadow-sm"
                       >
                         {isSavingAvail ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />}
                         Save Availability Rules
@@ -1081,13 +1079,13 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                             availBlockedDates.map(dateStr => (
                               <span
                                 key={dateStr}
-                                className="inline-flex items-center gap-1 text-[10px] font-mono bg-red-500/10 text-red-300 border border-red-500/20 px-2.5 py-1 rounded-full"
+                                className="inline-flex items-center gap-1.5 text-xs font-mono text-red-300 border-b border-red-500/30 pb-0.5"
                               >
                                 {dateStr}
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveBlockedDate(dateStr)}
-                                  className="hover:text-white cursor-pointer ml-1"
+                                  className="hover:text-white cursor-pointer"
                                 >
                                   <X className="w-3 h-3" />
                                 </button>
@@ -1117,7 +1115,7 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                           type="button"
                           disabled={isSyncingCalendar}
                           onClick={handleSyncCalendar}
-                          className="text-xs font-bold uppercase tracking-wider bg-emerald-500 text-stone-950 hover:bg-emerald-400 px-4 py-2 rounded-full transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap"
+                          className="text-xs font-bold uppercase tracking-wider bg-emerald-500 text-stone-950 hover:bg-emerald-400 px-4 py-2 rounded-lg transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap"
                         >
                           <RefreshCw className={`w-3.5 h-3.5 ${isSyncingCalendar ? 'animate-spin' : ''}`} />
                           Sync Google Calendar
@@ -1126,7 +1124,7 @@ export default function InteractiveForm({ onOpenToast }: InteractiveFormProps) {
                         <button
                           type="button"
                           onClick={handleConnectGmail}
-                          className="text-xs font-bold uppercase tracking-wider bg-white/10 text-white border border-white/10 hover:bg-white/20 px-4 py-2 rounded-full transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap"
+                          className="text-xs font-bold uppercase tracking-wider bg-white/10 text-white border border-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap"
                         >
                           Connect Google Account
                         </button>

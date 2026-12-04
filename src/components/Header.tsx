@@ -1,120 +1,91 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import GooeyNav, { GooeyNavItem } from './GooeyNav';
 
 interface HeaderProps {
-  onScrollToElement: (elementId: string) => void;
-  onOpenToast: (text: string, type: 'success' | 'info') => void;
+  currentPath: string;
+  onNavigate: (path: string) => void;
+  onOpenToast?: (text: string, type: 'success' | 'info') => void;
 }
 
-export default function Header({ onScrollToElement, onOpenToast }: HeaderProps) {
+export default function Header({ currentPath, onNavigate }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
 
-  // Handle transparent to blurred white transition
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 30) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-
-      // Active section highlights
-      const workEl = document.getElementById('work');
-      const contactEl = document.getElementById('contact');
-      if (contactEl) {
-        const rect = contactEl.getBoundingClientRect();
-        if (rect.top <= 200 && rect.bottom >= 100) {
-          setActiveIndex(2);
-          return;
-        }
-      }
-      if (workEl) {
-        const rect = workEl.getBoundingClientRect();
-        if (rect.top <= 200 && rect.bottom >= 100) {
-          setActiveIndex(1);
-          return;
-        }
-      }
-      if (window.scrollY < 300) {
-        setActiveIndex(0);
-      }
+      setIsScrolled(window.scrollY > 25);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navigateTo = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-    if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      onScrollToElement(id);
-    }
-  };
-
-  const navItems: GooeyNavItem[] = [
-    {
-      label: 'Home',
-      href: '#',
-      onClick: (e) => navigateTo(e, 'top')
-    },
-    {
-      label: 'Portfolio',
-      href: '#work',
-      onClick: (e) => navigateTo(e, 'work')
-    },
-    {
-      label: 'Consultation',
-      href: '#contact',
-      onClick: (e) => navigateTo(e, 'contact')
-    }
+  const navItems = [
+    { label: 'Home', href: '/', isActive: currentPath === '/' },
+    { label: 'Work', href: '/work', isActive: currentPath.startsWith('/work') },
+    { label: 'About', href: '/about', isActive: currentPath === '/about' },
+    { label: 'Contact', href: '/contact', isActive: currentPath === '/contact' },
   ];
 
   return (
     <>
       <header
-        className={`fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-40 transition-all duration-500 px-4 md:px-8 rounded-full ${
-          isScrolled ? 'py-2.5 bg-black/70 backdrop-blur-md border border-white/10 shadow-xl' : 'py-3.5 bg-transparent border border-transparent'
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+          isScrolled
+            ? 'bg-[#0C0C0C]/90 backdrop-blur-md border-b border-white/10 py-3.5'
+            : 'bg-transparent border-b border-transparent py-5'
         }`}
       >
-        <div className="w-full flex justify-between items-center">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 w-full flex justify-between items-center gap-8">
+          {/* Zone 1: Single-element Brand Wordmark */}
           <a
-            href="#"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              onNavigate('/');
             }}
-            className="text-base font-serif font-bold tracking-wider text-white flex items-center gap-2.5 transition-transform hover:scale-102"
+            className="text-base font-serif font-bold tracking-wider text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
             PRECIOUS.
           </a>
 
-          {/* Desktop GooeyNav */}
-          <div className="hidden md:block">
-            <GooeyNav
-              items={navItems}
-              activeIndex={activeIndex}
-              onSelect={(index) => setActiveIndex(index)}
-              particleCount={10}
-              particleDistances={[65, 12]}
-              particleR={70}
-              animationTime={450}
-              timeVariance={200}
-            />
+          {/* Zone 2: Clean Typography Nav Links */}
+          <nav className="hidden md:flex items-center gap-8">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(item.href);
+                }}
+                className={`text-xs font-medium tracking-wider uppercase whitespace-nowrap shrink-0 pb-1 border-b transition-colors cursor-pointer ${
+                  item.isActive
+                    ? 'text-white border-white'
+                    : 'text-stone-400 hover:text-white border-transparent hover:border-white/40'
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Zone 3: Single Primary Action */}
+          <div className="hidden md:flex items-center shrink-0">
+            <button
+              onClick={() => onNavigate('/contact')}
+              className="text-xs font-semibold tracking-wider uppercase px-4 py-2 rounded-lg border border-white/20 hover:border-white text-white hover:bg-white hover:text-stone-950 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Start Project
+            </button>
           </div>
 
-          {/* Mobile Menu Open Switch */}
+          {/* Mobile Menu Switch */}
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden text-white hover:text-white/80 p-1.5 hover:bg-white/5 rounded-full transition-colors"
-            aria-label="Open Menu"
+            className="md:hidden text-white hover:text-white/80 p-2 rounded-lg transition-colors cursor-pointer"
+            aria-label="Open Navigation Menu"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -128,8 +99,8 @@ export default function Header({ onScrollToElement, onOpenToast }: HeaderProps) 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 bg-[#0C0C0C]/98 backdrop-blur-md z-50 flex flex-col justify-center items-center gap-8 text-3xl font-serif font-light tracking-wide uppercase text-white"
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 bg-[#0C0C0C]/98 backdrop-blur-xl z-50 flex flex-col justify-center items-center gap-8 text-2xl sm:text-3xl font-serif font-light tracking-wide uppercase text-white"
           >
             <button
               onClick={() => setMobileMenuOpen(false)}
@@ -138,23 +109,71 @@ export default function Header({ onScrollToElement, onOpenToast }: HeaderProps) 
             >
               <X className="w-8 h-8" />
             </button>
-            
+
             <a
-              href="#work"
-              className="hover:text-white/60 transition-colors text-white cursor-pointer"
-              onClick={(e) => navigateTo(e, 'work')}
+              href="/"
+              className={`hover:text-stone-300 transition-colors cursor-pointer ${
+                currentPath === '/' ? 'text-white font-bold underline underline-offset-8' : 'text-stone-400'
+              }`}
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                onNavigate('/');
+              }}
             >
-              Portfolio
+              Home
+            </a>
+
+            <a
+              href="/work"
+              className={`hover:text-stone-300 transition-colors cursor-pointer ${
+                currentPath.startsWith('/work') ? 'text-white font-bold underline underline-offset-8' : 'text-stone-400'
+              }`}
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                onNavigate('/work');
+              }}
+            >
+              Portfolio Work
+            </a>
+
+            <a
+              href="/about"
+              className={`hover:text-stone-300 transition-colors cursor-pointer ${
+                currentPath === '/about' ? 'text-white font-bold underline underline-offset-8' : 'text-stone-400'
+              }`}
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                onNavigate('/about');
+              }}
+            >
+              About & Philosophy
+            </a>
+
+            <a
+              href="/contact"
+              className={`hover:text-stone-300 transition-colors cursor-pointer ${
+                currentPath === '/contact' ? 'text-white font-bold underline underline-offset-8' : 'text-stone-400'
+              }`}
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(false);
+                onNavigate('/contact');
+              }}
+            >
+              Consultation
             </a>
 
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
-                onScrollToElement('contact');
+                onNavigate('/contact');
               }}
-              className="border border-white text-[11px] uppercase tracking-[0.2em] font-bold px-8 py-3.5 mt-4 hover:bg-white hover:text-stone-900 transition-all text-white cursor-pointer"
+              className="border border-white text-xs uppercase tracking-[0.2em] font-bold px-8 py-3.5 mt-4 rounded-lg hover:bg-white hover:text-stone-900 transition-all text-white cursor-pointer"
             >
-              Book Consultation
+              Start Project Inquiry
             </button>
           </motion.div>
         )}
